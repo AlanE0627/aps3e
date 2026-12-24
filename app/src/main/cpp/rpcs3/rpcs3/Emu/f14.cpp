@@ -29,6 +29,10 @@
 
 #ifdef __ANDROID__
 #include <dlfcn.h>
+#include <signal.h>
+#include <time.h>
+#include <ucontext.h>
+#include <atomic>
 #endif
 
 LOG_CHANNEL(f14_log, "F14");
@@ -547,9 +551,94 @@ namespace f14
 #endif
 	}
 
+#ifdef __ANDROID__
+	namespace
+	{
+		// Where the RSX thread spends its time. Only while the log is on
+		std::atomic<bool> s_profile_rsx{false};
+		std::atomic<u32> s_sample_count{0};
+		std::atomic<u64> s_samples[0x4000]{};
+
+		void on_profile_signal(int, siginfo_t*, void* context)
+		{
+			const u64 pc = static_cast<const ucontext_t*>(context)->uc_mcontext.pc;
+			s_samples[s_sample_count.fetch_add(1, std::memory_order_relaxed) % std::size(s_samples)].store(pc, std::memory_order_relaxed);
+		}
+
+		// Called by the RSX thread
+		void start_rsx_profile()
+		{
+			struct sigaction action{};
+			action.sa_sigaction = on_profile_signal;
+			action.sa_flags = SA_SIGINFO | SA_RESTART | SA_ONSTACK;
+			sigemptyset(&action.sa_mask);
+
+			struct sigevent event{};
+			event.sigev_notify = SIGEV_THREAD_ID;
+			event.sigev_signo = SIGPROF;
+			event.sigev_notify_thread_id = ::gettid();
+
+			timer_t timer{};
+			const itimerspec interval{{0, 5'000'000}, {0, 5'000'000}};
+
+			if (::sigaction(SIGPROF, &action, nullptr) || ::timer_create(CLOCK_THREAD_CPUTIME_ID, &event, &timer) || ::timer_settime(timer, 0, &interval, nullptr))
+			{
+				f14_log.error("Cannot profile the RSX thread (%d)", errno);
+			}
+		}
+
+		void print_rsx_profile()
+		{
+			const u32 count = std::min<u32>(s_sample_count.exchange(0), ::size32(s_samples));
+			std::map<std::string, u32> places;
+
+			for (u32 i = 0; i < count; i++)
+			{
+				const u64 pc = s_samples[i].load(std::memory_order_relaxed);
+				Dl_info info{};
+				std::string place = "generated code";
+
+				if (::dladdr(reinterpret_cast<void*>(pc), &info) && info.dli_fname)
+				{
+					const std::string_view path = info.dli_fname;
+					place = fmt::format("%s+%x", path.substr(path.rfind('/') + 1), (pc - reinterpret_cast<u64>(info.dli_fbase)) & -64);
+				}
+
+				places[place]++;
+			}
+
+			std::vector<std::pair<u32, std::string>> sorted;
+
+			for (const auto& [place, hits] : places)
+			{
+				sorted.emplace_back(hits, place);
+			}
+
+			std::sort(sorted.begin(), sorted.end(), std::greater<>());
+
+			std::string out;
+
+			for (usz i = 0; i < sorted.size() && i < 250; i++)
+			{
+				fmt::append(out, " %s:%u", sorted[i].second, sorted[i].first);
+			}
+
+			if (count)
+			{
+				f14_log.notice("RSX profile, %u samples:%s", count, out);
+			}
+		}
+	}
+#endif
+
 	void on_frame()
 	{
 #ifdef __ANDROID__
+		if (s_profile_rsx.exchange(false))
+		{
+			start_rsx_profile();
+		}
+
 		if (!g_cfg.f14.phone_boost)
 		{
 			return;
@@ -659,8 +748,13 @@ namespace f14
 			return;
 		}
 
+#ifdef __ANDROID__
+		s_profile_rsx = true;
+#endif
+
 		std::thread([]()
 		{
+			[[maybe_unused]] u32 rounds = 0;
 			std::map<std::string, u64> last;
 			u64 last_flips = 0;
 			auto last_time = std::chrono::steady_clock::now();
@@ -738,6 +832,13 @@ namespace f14
 
 				f14_log.notice("%.1f FPS. Thread load (100%% = one core): %s", flips >= last_flips ? (flips - last_flips) / seconds : 0., out);
 				last_flips = flips;
+
+#ifdef __ANDROID__
+				if (++rounds % 6 == 0)
+				{
+					print_rsx_profile();
+				}
+#endif
 			}
 		}).detach();
 #endif

@@ -208,6 +208,16 @@ namespace utils
 	}
 #endif
 
+	// Time of so many cycles of a 3 GHz CPU, in units of get_tsc()
+	inline u64 x86_cycles(u64 cycles)
+	{
+#ifdef ARCH_ARM64
+		return cycles / 100 * arm_timer_scale;
+#else
+		return cycles;
+#endif
+	}
+
 	inline void busy_wait(u64 cycles = 3000)
 	{
 #ifdef ARCH_ARM64

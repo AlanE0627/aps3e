@@ -21,6 +21,7 @@
 #endif
 #undef FORCE_INLINE
 #include "Emu/CPU/sse2neon.h"
+#include "Emu/f14_neon.h"
 #endif
 
 #if defined(_MSC_VER) || !defined(__SSE2__)
@@ -183,6 +184,9 @@ namespace
 #if defined(ARCH_X64)
 DECLARE(copy_data_swap_u32) = build_function_asm<void(*)(u32*, const u32*, u32), asmjit::simd_builder>("copy_data_swap_u32", &build_copy_data_swap_u32<false>);
 DECLARE(copy_data_swap_u32_cmp) = build_function_asm<bool(*)(u32*, const u32*, u32), asmjit::simd_builder>("copy_data_swap_u32_cmp", &build_copy_data_swap_u32<true>);
+#elif defined(ARCH_ARM64)
+DECLARE(copy_data_swap_u32) = [](u32* dst, const u32* src, u32 count) { f14::copy_swap_u32<false>(dst, src, count); };
+DECLARE(copy_data_swap_u32_cmp) = f14::copy_swap_u32<true>;
 #else
 DECLARE(copy_data_swap_u32) = copy_data_swap_u32_naive<false>;
 DECLARE(copy_data_swap_u32_cmp) = copy_data_swap_u32_naive<true>;
@@ -299,6 +303,11 @@ namespace
 				r = upload_xi16(src.data(), dst.data(), count);
 			else
 				r = upload_xi32(src.data(), dst.data(), count);
+#elif defined(ARCH_ARM64)
+			if constexpr (sizeof(T) == 2)
+				r = f14::copy_indices_u16<false>(dst.data(), reinterpret_cast<const u16*>(src.data()), count, 0);
+			else
+				r = f14::copy_indices_u32<false>(dst.data(), reinterpret_cast<const u32*>(src.data()), count, 0);
 #else
 			r = upload_untouched_naive(src.data(), dst.data(), count);
 #endif
@@ -405,6 +414,11 @@ namespace
 				r = upload_xi16(src.data(), dst.data(), count, restart_index);
 			else
 				r = upload_xi32(src.data(), dst.data(), count, restart_index);
+#elif defined(ARCH_ARM64)
+			if constexpr (sizeof(T) == 2)
+				r = f14::copy_indices_u16<true>(dst.data(), reinterpret_cast<const u16*>(src.data()), count, restart_index);
+			else
+				r = f14::copy_indices_u32<true>(dst.data(), reinterpret_cast<const u32*>(src.data()), count, restart_index);
 #else
 			r = upload_untouched_naive(src.data(), dst.data(), count, restart_index);
 #endif

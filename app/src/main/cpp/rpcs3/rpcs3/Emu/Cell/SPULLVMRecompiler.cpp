@@ -8032,6 +8032,62 @@ public:
 		return clamp_smax(v);
 	}
 
+	// Looks up four table entries. All entries have 23 bits
+	template <usz N>
+	value_t<u32[4]> spu_fraction_lut(llvm::GlobalVariable* global, const u32 (&lut)[N], value_t<u32[4]> index)
+	{
+#ifdef ARCH_ARM64
+		// A byte shuffle can look up all four at once, from three tables with one byte of each entry.
+		// It needs four registers in a row: if LLVM runs out of them, it compiles again without tbl2
+		if (m_use_tbl2)
+		{
+			static_assert(N == 32 || N == 64);
+
+			llvm::Value* planes[N * 3 / 16];
+
+			for (usz i = 0; i < std::size(planes); i++)
+			{
+				v128 plane;
+
+				for (usz j = 0; j < 16; j++)
+				{
+					plane._u8[j] = static_cast<u8>(lut[(i * 16 + j) % N] >> ((i * 16 + j) / N * 8));
+				}
+
+				planes[i] = make_const_vector(plane, get_type<u8[16]>());
+			}
+
+			// Byte 3 is out of range of all tables and becomes zero
+			const auto bytes = eval(bitcast<u8[16]>((index * splat<u32[4]>(0x010101)) | splat<u32[4]>(N == 32 ? 0xff402000 : 0xff804000)));
+			const auto minus = [&](u8 value) { return m_ir->CreateSub(bytes.value, llvm::ConstantInt::get(get_type<u8[16]>(), value)); };
+
+			value_t<u8[16]> r;
+			r.value = m_ir->CreateCall(get_intrinsic<u8[16]>(llvm::Intrinsic::aarch64_neon_tbl4), {planes[0], planes[1], planes[2], planes[3], bytes.value});
+
+			if constexpr (N == 32)
+			{
+				r.value = m_ir->CreateCall(get_intrinsic<u8[16]>(llvm::Intrinsic::aarch64_neon_tbx2), {r.value, planes[4], planes[5], minus(64)});
+			}
+			else
+			{
+				r.value = m_ir->CreateCall(get_intrinsic<u8[16]>(llvm::Intrinsic::aarch64_neon_tbx4), {r.value, planes[4], planes[5], planes[6], planes[7], minus(64)});
+				r.value = m_ir->CreateCall(get_intrinsic<u8[16]>(llvm::Intrinsic::aarch64_neon_tbx4), {r.value, planes[8], planes[9], planes[10], planes[11], minus(128)});
+			}
+
+			return eval(bitcast<u32[4]>(r));
+		}
+#endif
+		value_t<u32[4]> result = eval(splat<u32[4]>(0));
+
+		for (u32 i = 0; i < 4; i++)
+		{
+			value_t<u32> entry = load_const<u32>(global, eval(extract(index, i)));
+			result = eval(insert(result, i, entry));
+		}
+
+		return result;
+	}
+
 	template <typename T>
 	static llvm_calli<f32[4], T> frest(T&& a)
 	{
@@ -8064,12 +8120,7 @@ public:
 			else
 #endif
 			{
-				for (u32 i = 0; i < 4; i++)
-				{
-					const auto eval_fraction = eval(extract(a_fraction, i));
-					value_t<u32> r_fraction = load_const<u32>(m_spu_frest_fraction_lut, eval_fraction);
-					final_result = eval(insert(final_result, i, r_fraction));
-				}
+				final_result = spu_fraction_lut(m_spu_frest_fraction_lut, spu_frest_fraction_lut, eval(a_fraction));
 			}
 
 			//final_result = eval(select(final_result != (0), final_result, bitcast<u32[4]>(pshufb(splat<u8[16]>(0), bitcast<u8[16]>(final_result)))));
@@ -8101,12 +8152,7 @@ public:
 			const auto a_fraction = (a >> splat<u32[4]>(18)) & splat<u32[4]>(0x3F);
 			value_t<u32[4]> final_fraction = eval(splat<u32[4]>(0));
 
-			for (u32 i = 0; i < 4; i++)
-			{
-				const auto eval_fraction = eval(extract(a_fraction, i));
-				value_t<u32> r_fraction = load_const<u32>(m_spu_frsqest_fraction_lut, eval_fraction);
-				final_fraction = eval(insert(final_fraction, i, r_fraction));
-			}
+			final_fraction = spu_fraction_lut(m_spu_frsqest_fraction_lut, spu_frsqest_fraction_lut, eval(a_fraction));
 
 			return bitcast<f32[4]>(final_fraction | final_exponent);
 		});
@@ -9101,12 +9147,7 @@ public:
 				else
 #endif
 				{
-					for (u32 i = 0; i < 4; i++)
-					{
-						const auto eval_fraction = eval(extract(a_fraction, i));
-						value_t<u32> r_fraction = load_const<u32>(m_spu_frest_fraction_lut, eval_fraction);
-						b = eval(insert(b, i, r_fraction));
-					}
+					b = spu_fraction_lut(m_spu_frest_fraction_lut, spu_frest_fraction_lut, eval(a_fraction));
 				}
 
 				const auto base = (b & 0x007ffc00u) << 9; // Base fraction
@@ -9131,12 +9172,7 @@ public:
 				const auto a_fraction = (a >> splat<u32[4]>(18)) & splat<u32[4]>(0x3F);
 				value_t<u32[4]> final_fraction = eval(splat<u32[4]>(0));
 
-				for (u32 i = 0; i < 4; i++)
-				{
-					const auto eval_fraction = eval(extract(a_fraction, i));
-					value_t<u32> r_fraction = load_const<u32>(m_spu_frsqest_fraction_lut, eval_fraction);
-					final_fraction = eval(insert(final_fraction, i, r_fraction));
-				}
+				final_fraction = spu_fraction_lut(m_spu_frsqest_fraction_lut, spu_frsqest_fraction_lut, eval(a_fraction));
 
 				const auto b = final_fraction;
 

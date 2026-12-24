@@ -9,6 +9,17 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  test:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare the NEON code with plain code
+        run: |
+          sed -n '/^const u32 spu_f\(rest\|rsqest\)_fraction_lut/,/^};/p' app/src/main/cpp/rpcs3/rpcs3/Emu/Cell/SPUThread.cpp > .github/luts.inc
+          clang++ -std=c++20 -O2 -Iapp/src/main/cpp/rpcs3/rpcs3/Emu .github/f14_test.cpp -o /tmp/t
+          /tmp/t | tee /tmp/out.txt; r=${PIPESTATUS[0]}
+          echo "::notice title=NEON test::$(awk '{printf "%s%%0A", $0}' /tmp/out.txt)"; exit $r
   build:
     strategy:
       fail-fast: false
@@ -69,6 +80,10 @@ jobs:
           echo "::error title=build::$(sed -e 's/%/%25/g' err.txt | awk '{printf "%s%%0A", $0}')"
       - if: always()
         run: ccache -s; df -h /
+      - name: Symbols, to read the RSX profile in the log
+        run: |
+          so=$(find app/build/intermediates app/.cxx -name libemu.so -size +20M -printf "%s %p\n" | sort -rn | head -1 | cut -d' ' -f2-)
+          "$ANDROID_HOME"/ndk/${{ matrix.ndk }}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm -nC "$so" | grep -i " [tw] " | cut -c1-200 | gzip > symbols.gz; ls -l symbols.gz
       - uses: actions/cache/save@v4
         if: always()
         with:
@@ -78,7 +93,9 @@ jobs:
         if: always()
         with:
           name: log-${{ matrix.name }}
-          path: build.log
+          path: |
+            build.log
+            symbols.gz
       - uses: actions/upload-artifact@v4
         with:
           name: apk-${{ matrix.name }}
