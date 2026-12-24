@@ -36,7 +36,7 @@ jobs:
       - name: Tools
         run: |
           sudo apt-get update -q && sudo apt-get install -yq ccache
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.22.1" "ndk;${{ matrix.ndk }}" "platforms;android-35" > /dev/null
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.31.6" "ndk;${{ matrix.ndk }}" "platforms;android-35" > /dev/null
       - uses: actions/cache/restore@v4
         with:
           path: /home/runner/.ccache
