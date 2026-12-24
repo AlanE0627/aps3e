@@ -4,6 +4,7 @@
 
 #include "Emu/System.h"
 #include "Emu/system_config.h"
+#include "Emu/f14.h"
 #include "Emu/Memory/vm_locking.h"
 #include "Emu/Memory/vm_reservation.h"
 #include "Emu/IdManager.h"
@@ -666,6 +667,8 @@ void cpu_thread::operator()()
 	{
 	case thread_class::ppu:
 	{
+		f14::add_important_thread(false);
+
 		if (g_cfg.core.ppu_prof)
 		{
 			g_fxo->get<cpu_profiler>().registered.push(id);

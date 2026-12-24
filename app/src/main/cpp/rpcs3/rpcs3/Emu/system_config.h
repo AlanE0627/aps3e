@@ -277,7 +277,7 @@ struct cfg_root : cfg::node
 		cfg::string audio_device{ this, "Audio Device", "@@@default@@@", true };
 		cfg::_int<0, 200> volume{ this, "Master Volume", 100, true };
 		cfg::_bool enable_buffering{ this, "Enable Buffering", true, true };
-		cfg::_int <4, 250> desired_buffer_duration{ this, "Desired Audio Buffer Duration", 100, true };
+		cfg::_int <4, 250> desired_buffer_duration{ this, "Desired Audio Buffer Duration", 150, true };
 		cfg::_bool enable_time_stretching{ this, "Enable Time Stretching", true, true };
 		cfg::_bool disable_sampling_skip{ this, "Disable Sampling Skip", false, true };
 		cfg::_int<0, 100> time_stretching_threshold{ this, "Time Stretching Threshold", 75, true };
@@ -409,6 +409,7 @@ struct cfg_root : cfg::node
 
 		cfg::uint<0, 500> idle_sleep{ this, "Idle SPU Sleep", 50, true }; // Microseconds, 0: off
 		cfg::_bool trust_job_manager{ this, "Trust Job Manager Code", false }; // Skips the code check of LS 0x3f000 and up
+		cfg::_bool phone_boost{ this, "Phone Boost", true }; // Thread priorities and Android performance hints
 		cfg::_enum<f14_resolution> resolution{ this, "Rendering Resolution", f14_resolution::native };
 		cfg::uint<0, 100> crowd_density{ this, "Crowd Density", 100 }; // Percent
 	} f14{ this };

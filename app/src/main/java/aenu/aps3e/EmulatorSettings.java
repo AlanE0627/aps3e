@@ -462,6 +462,7 @@ public class EmulatorSettings extends AppCompatActivity {
 
             final String[] BOOL_KEYS={
                     "FIFA 14|Trust Job Manager Code",
+                    "FIFA 14|Phone Boost",
                     "Core|PPU Debug",
                     "Core|PPU Calling History",
                     "Core|Save LLVM logs",

@@ -1174,4 +1174,5 @@ RPCS3 포팅 최적화 기반 제작되었습니다. RPCS3 프로젝트 참여�
     <string name="emulator_settings_f14_idle_sleep">기다리는 SPU 재우기 (µs, 0 = 끔)</string>
     <string name="emulator_settings_f14_trust">작업 관리자 코드 검사 생략 (실험용)</string>
     <string name="emulator_settings_f14_advanced">고급 (평소에는 안 건드려도 됨)</string>
+    <string name="emulator_settings_f14_boost">폰 성능 우선 (중요한 작업 먼저, 클럭 올리기)</string>
 </resources>

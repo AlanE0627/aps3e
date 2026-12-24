@@ -16,6 +16,7 @@
 #include "RSXDisAsm.h"
 
 #include "Emu/System.h"
+#include "Emu/f14.h"
 #include "Emu/system_utils.hpp"
 #include "Emu/Cell/PPUThread.h"
 #include "Emu/Cell/timers.hpp"
@@ -1241,6 +1242,7 @@ namespace rsx
 
 		// Raise priority above other threads
 		thread_ctrl::scoped_priority high_prio(+1);
+		f14::add_important_thread(true);
 
 		if (g_cfg.core.thread_scheduler != thread_scheduler_mode::os)
 		{
@@ -3441,6 +3443,7 @@ namespace rsx
 		m_queued_flip.stats = m_frame_stats;
 		m_queued_flip.push(buffer);
 		m_queued_flip.skip_frame = skip_current_frame;
+		f14::on_frame();
 
 		if (!forced) [[likely]]
 		{

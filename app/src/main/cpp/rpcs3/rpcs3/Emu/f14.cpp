@@ -17,12 +17,18 @@
 #include <cstdio>
 #include <cstring>
 #include <map>
+#include <mutex>
 #include <thread>
 #include <utility>
 #include <vector>
 
 #ifdef __linux__
 #include <unistd.h>
+#include <sys/resource.h>
+#endif
+
+#ifdef __ANDROID__
+#include <dlfcn.h>
 #endif
 
 LOG_CHANNEL(f14_log, "F14");
@@ -454,6 +460,193 @@ namespace f14
 		fs::file result;
 		result.reset(std::make_unique<crowd_file>(std::move(file), std::move(found), percent));
 		return result;
+	}
+
+#ifdef __ANDROID__
+	namespace
+	{
+		constexpr int nice_rsx = -10;
+		constexpr int nice_ppu = -8;
+		constexpr usz max_hint_ppu = 4;
+
+		struct important_thread
+		{
+			int tid;
+			bool is_rsx;
+			u64 ticks;
+		};
+
+		std::mutex s_important_mutex;
+		std::vector<important_thread> s_important;
+
+		// CPU time used by a thread, or umax if it does not exist anymore
+		u64 thread_ticks(int tid)
+		{
+			char path[64]{};
+			std::snprintf(path, sizeof(path), "/proc/self/task/%d/stat", tid);
+
+			std::FILE* f = std::fopen(path, "re");
+
+			if (!f)
+			{
+				return umax;
+			}
+
+			char text[1024]{};
+			const usz size = std::fread(text, 1, sizeof(text) - 1, f);
+			std::fclose(f);
+
+			const usz close = std::string_view(text, size).rfind(')');
+			unsigned long long utime = 0, stime = 0;
+
+			if (close == umax || std::sscanf(text + close + 1, " %*c %*d %*d %*d %*d %*d %*u %*u %*u %*u %*u %llu %llu", &utime, &stime) != 2)
+			{
+				return umax;
+			}
+
+			return utime + stime;
+		}
+
+		// Android's performance hint API (Android 13, changing threads needs 14), looked up at run time
+		struct hint_api
+		{
+			void* (*get_manager)() = nullptr;
+			void* (*create)(void*, const s32*, size_t, s64) = nullptr;
+			int (*report)(void*, s64) = nullptr;
+			void (*close)(void*) = nullptr;
+
+			hint_api()
+			{
+				if (void* lib = ::dlopen("libandroid.so", RTLD_NOW))
+				{
+					get_manager = reinterpret_cast<decltype(get_manager)>(::dlsym(lib, "APerformanceHint_getManager"));
+					create = reinterpret_cast<decltype(create)>(::dlsym(lib, "APerformanceHint_createSession"));
+					report = reinterpret_cast<decltype(report)>(::dlsym(lib, "APerformanceHint_reportActualWorkDuration"));
+					close = reinterpret_cast<decltype(close)>(::dlsym(lib, "APerformanceHint_closeSession"));
+				}
+			}
+
+			bool usable() const
+			{
+				return get_manager && create && report && close;
+			}
+		};
+	}
+#endif
+
+	void add_important_thread([[maybe_unused]] bool is_rsx)
+	{
+#ifdef __ANDROID__
+		if (!g_cfg.f14.phone_boost)
+		{
+			return;
+		}
+
+		std::lock_guard lock(s_important_mutex);
+		s_important.push_back({::gettid(), is_rsx, 0});
+#endif
+	}
+
+	void on_frame()
+	{
+#ifdef __ANDROID__
+		if (!g_cfg.f14.phone_boost)
+		{
+			return;
+		}
+
+		// Only used by the RSX thread
+		static const hint_api api;
+		static void* session = nullptr;
+		static std::vector<s32> session_tids;
+		static std::chrono::steady_clock::time_point last_frame{};
+		static std::chrono::steady_clock::time_point next_refresh{};
+		static bool reported_failure = false;
+
+		constexpr s64 target_ns = 16'600'000;
+
+		const auto now = std::chrono::steady_clock::now();
+		const s64 frame_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(now - last_frame).count();
+		last_frame = now;
+
+		if (now >= next_refresh)
+		{
+			next_refresh = now + std::chrono::seconds(5);
+
+			std::vector<std::pair<u64, int>> ppu;
+			std::vector<s32> tids;
+			{
+				std::lock_guard lock(s_important_mutex);
+
+				for (auto it = s_important.begin(); it != s_important.end();)
+				{
+					const u64 ticks = thread_ticks(it->tid);
+
+					if (ticks == umax)
+					{
+						it = s_important.erase(it);
+						continue;
+					}
+
+					// Done again every time, other code resets the priority after compiling
+					::setpriority(PRIO_PROCESS, it->tid, it->is_rsx ? nice_rsx : nice_ppu);
+
+					if (it->is_rsx)
+					{
+						tids.push_back(it->tid);
+					}
+					else if (ticks > it->ticks)
+					{
+						ppu.emplace_back(ticks - it->ticks, it->tid);
+					}
+
+					it->ticks = ticks;
+					it++;
+				}
+			}
+
+			std::sort(ppu.begin(), ppu.end(), std::greater<>());
+
+			for (usz i = 0; i < ppu.size() && i < max_hint_ppu; i++)
+			{
+				tids.push_back(ppu[i].second);
+			}
+
+			std::sort(tids.begin(), tids.end());
+
+			if (api.usable() && !tids.empty() && (!session || tids != session_tids))
+			{
+				if (session)
+				{
+					api.close(session);
+					session = nullptr;
+				}
+
+				if (void* manager = api.get_manager())
+				{
+					session = api.create(manager, tids.data(), tids.size(), target_ns);
+				}
+
+				if (session)
+				{
+					f14_log.notice("Performance hints for %u threads", tids.size());
+				}
+
+				session_tids = std::move(tids);
+			}
+
+			if (!session && !std::exchange(reported_failure, true))
+			{
+				f14_log.warning("Performance hints are not available on this phone");
+			}
+		}
+
+		// Pauses and loading are not late frames
+		if (session && frame_ns > 0 && frame_ns < 250'000'000)
+		{
+			api.report(session, frame_ns);
+		}
+#endif
 	}
 
 	void start_thread_monitor()

@@ -19,6 +19,14 @@
             app:showSeekBarValue="true"
             app:key="FIFA 14|Crowd Density" />
 
+        <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_f14_boost"
+            app:iconSpaceReserved="false"
+            app:key="FIFA 14|Phone Boost" />
+
+        <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_video_enable_frame_skip"
+            app:iconSpaceReserved="false"
+            app:key="Video|Enable Frame Skip" />
+
         <aenu.preference.SeekBarPreference app:title="@string/emulator_settings_f14_idle_sleep"
             app:iconSpaceReserved="false"
             app:min="0"
@@ -592,11 +600,6 @@
         <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_video_disable_fifo_reordering"
             app:iconSpaceReserved="false"
             app:key="Video|Disable FIFO Reordering" />
-
-
-        <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_video_enable_frame_skip"
-            app:iconSpaceReserved="false"
-            app:key="Video|Enable Frame Skip" />
 
 
         <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_video_force_cpu_blit"

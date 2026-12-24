@@ -2811,7 +2811,15 @@ void thread_base::initialize(void (*error_cb)())
 	}
 #endif
 
-#if !defined(ANDROID) && (defined(__linux__) || defined(__DragonFly__) || defined(__FreeBSD__))
+#if defined(ANDROID)
+	// Same for Android, where the priority is inherited too
+	setpriority(PRIO_PROCESS, 0, 0);
+
+	if (g_cfg.core.thread_scheduler != thread_scheduler_mode::os)
+	{
+		thread_ctrl::set_thread_affinity_mask((u64{1} << sysconf(_SC_NPROCESSORS_CONF)) - 1);
+	}
+#elif defined(__linux__) || defined(__DragonFly__) || defined(__FreeBSD__)
 	// A new thread inherits its creator's affinity mask (e.g. compile workers spawned by a pinned PPU thread): reset it to the process mask
 	if (g_cfg.core.thread_scheduler != thread_scheduler_mode::os)
 	{
@@ -3861,6 +3869,12 @@ void thread_ctrl::set_native_priority(int priority)
 	if (!SetThreadPriority(_this_thread, native_priority))
 	{
 		sig_log.error("SetThreadPriority() failed: %s", fmt::win_error{GetLastError(), nullptr});
+	}
+#elif defined(__ANDROID__)
+	// Normal threads have no other scheduling priority than their nice value
+	if (setpriority(PRIO_PROCESS, 0, priority > 0 ? -10 : priority < 0 ? 10 : 0))
+	{
+		sig_log.error("setpriority() failed: %d", errno);
 	}
 #else
 	int policy;

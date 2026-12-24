@@ -22,7 +22,8 @@
 		android:supportsRtl="true"
 		android:theme="@style/AppTheme"
 		android:icon="@drawable/app_icon"
-		android:isGame="true">
+		android:isGame="true"
+		android:appCategory="game">
 			<activity android:name="aenu.aps3e.QuickStartActivity"
 			android:exported="true"
 				android:configChanges="layoutDirection|locale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"

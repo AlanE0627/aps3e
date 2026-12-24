@@ -5,9 +5,10 @@
 audio_resampler::audio_resampler()
 {
 	// Improved quality settings for better audio output
-	resampler.setSetting(SETTING_SEQUENCE_MS, 40);   // Increased sequence length for better quality (was 20)
-	resampler.setSetting(SETTING_SEEKWINDOW_MS, 15); // Better seeking window for smoother transitions
-	resampler.setSetting(SETTING_OVERLAP_MS, 8);     // Improved overlap for better quality
+	// While the game runs too slowly, the sound is cut into pieces of this length. 40 ms was audible as a regular stutter
+	resampler.setSetting(SETTING_SEQUENCE_MS, 70);
+	resampler.setSetting(SETTING_SEEKWINDOW_MS, 20);
+	resampler.setSetting(SETTING_OVERLAP_MS, 14);
 	resampler.setSetting(SETTING_USE_QUICKSEEK, 0);  // Disable quick seek for higher quality (was 1)
 	resampler.setSetting(SETTING_USE_AA_FILTER, 1);  // Enable anti-aliasing filter for cleaner sound
 }
