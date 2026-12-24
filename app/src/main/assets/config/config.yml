@@ -9,9 +9,9 @@ Core:
   LLVM Precompilation: true
   Thread Scheduler Mode: Operating System
   Thread Affinity Mask:
-    PPU Threads: 1
-    SPU Threads: 1
-    RSX Threads: 1
+    PPU Threads: 192
+    SPU Threads: 63
+    RSX Threads: 192
   Set DAZ and FTZ: false
   SPU Decoder: Recompiler (LLVM)
   SPU Reservation Busy Waiting Percentage 1: 100
@@ -20,7 +20,7 @@ Core:
   Disable SPU GETLLAR Spin Optimization: false
   SPU Debug: false
   MFC Debug: false
-  Preferred SPU Threads: 0
+  Preferred SPU Threads: 3
   SPU delay penalty: 3
   SPU loop detection: false
   Max SPURS Threads: 6
@@ -93,18 +93,18 @@ Video:
   Use GPU texture scaling: false
   Stretch To Display Area: false
   Force High Precision Z buffer: false
-  Strict Rendering Mode: true
+  Strict Rendering Mode: false
   Disable ZCull Occlusion Queries: false
   Disable Video Output: false
   Disable Vertex Cache: false
   Disable FIFO Reordering: false
-  Enable Frame Skip: false
+  Enable Frame Skip: true
   Force CPU Blit: false
   Disable On-Disk Shader Cache: false
   Disable Vulkan Memory Allocator: false
   Use full RGB output range: true
   Strict Texture Flushing: false
-  Multithreaded RSX: false
+  Multithreaded RSX: true
   Relaxed ZCULL Sync: false
   Force Hardware MSAA Resolve: false
   3D Display Enabled: false
@@ -180,9 +180,9 @@ Audio:
   Audio Channel Layout: Automatic
   Audio Device: "@@@default@@@"
   Master Volume: 100
-  Enable Buffering: false
-  Desired Audio Buffer Duration: 34
-  Enable Time Stretching: false
+  Enable Buffering: true
+  Desired Audio Buffer Duration: 150
+  Enable Time Stretching: true
   Disable Sampling Skip: false
   Time Stretching Threshold: 75
   Microphone Type: "Null"

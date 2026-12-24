@@ -44,7 +44,7 @@ struct cfg_root : cfg::node
 		cfg::_bool mfc_debug{ this, "MFC Debug" };
 		cfg::_int<0, 6> preferred_spu_threads{ this, "Preferred SPU Threads", 3, true }; // Number of hardware threads dedicated to heavy simultaneous spu tasks
 		cfg::_int<0, 16> spu_delay_penalty{ this, "SPU delay penalty", 3 }; // Number of milliseconds to block a thread if a virtual 'core' isn't free
-		cfg::_bool spu_loop_detection{ this, "SPU loop detection", true }; // Try to detect wait loops and trigger thread yield
+		cfg::_bool spu_loop_detection{ this, "SPU loop detection", false }; // Try to detect wait loops and trigger thread yield
 		cfg::_int<1, 6> max_spurs_threads{ this, "Max SPURS Threads", 6, true }; // HACK. If less then 6, max number of running SPURS threads in each thread group.
 		cfg::_enum<spu_block_size_type> spu_block_size{ this, "SPU Block Size", spu_block_size_type::safe };
 		cfg::_bool spu_accurate_dma{ this, "Accurate SPU DMA", false };
@@ -407,7 +407,7 @@ struct cfg_root : cfg::node
 	{
 		node_f14(cfg::node* _this) : cfg::node(_this, "FIFA 14") {}
 
-		cfg::uint<0, 500> idle_sleep{ this, "Idle SPU Sleep", 50, true }; // Microseconds, 0: off
+		cfg::uint<0, 500> idle_sleep{ this, "Idle SPU Sleep", 25, true }; // Microseconds, 0: off. 50 took 83 on the phone
 		cfg::_bool trust_job_manager{ this, "Trust Job Manager Code", false }; // Skips the code check of LS 0x3f000 and up
 		cfg::_bool phone_boost{ this, "Phone Boost", true }; // Thread priorities and Android performance hints
 		cfg::_enum<f14_resolution> resolution{ this, "Rendering Resolution", f14_resolution::native };
