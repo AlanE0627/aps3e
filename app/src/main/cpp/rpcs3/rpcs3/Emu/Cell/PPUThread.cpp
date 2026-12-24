@@ -5533,6 +5533,7 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 				accurate_nj_mode,
 				contains_symbol_resolver,
 				daz_and_ftz,
+				arm64_early_cse,
 
 				__bitset_enum_max
 			};
@@ -5540,6 +5541,9 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 			be_t<bs_t<ppu_settings>> settings{};
 
 			settings += ppu_settings::_reserved_for_backwards_compatibility;
+#ifdef ARCH_ARM64
+			settings += ppu_settings::arm64_early_cse; // Do not load code from before this pass was enabled
+#endif
 #if !defined(_WIN32) && !defined(__APPLE__)
 			settings += ppu_settings::platform_bit;
 #endif
@@ -6062,10 +6066,8 @@ static void ppu_initialize2(jit_compiler& jit, const ppu_module<lv2_obj>& module
 				// Translate
 				if ([[maybe_unused]] const auto func = translator.Translate(mod_func))
 				{
-#ifdef ARCH_X64 // TODO
 					// Run optimization passes
 					fpm.run(*func, fam);
-#endif // ARCH_X64
 				}
 				else
 				{
