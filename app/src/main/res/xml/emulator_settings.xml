@@ -6,19 +6,6 @@
         app:iconSpaceReserved="false"
         app:key="FIFA 14" >
 
-        <aenu.preference.ListPreference app:title="@string/emulator_settings_f14_resolution"
-            app:iconSpaceReserved="false"
-            app:entries="@array/f14_resolution_entries"
-            app:entryValues="@array/f14_resolution_values"
-            app:key="FIFA 14|Rendering Resolution" />
-
-        <aenu.preference.SeekBarPreference app:title="@string/emulator_settings_f14_crowd"
-            app:iconSpaceReserved="false"
-            app:min="0"
-            android:max="100"
-            app:showSeekBarValue="true"
-            app:key="FIFA 14|Crowd Density" />
-
         <aenu.preference.SeekBarPreference app:title="@string/emulator_settings_f14_idle_sleep"
             app:iconSpaceReserved="false"
             app:min="0"

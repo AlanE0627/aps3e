@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 340
     env:
       USE_CCACHE: "1"
-      CCACHE_DIR: ${{ github.workspace }}/../ccache
+      CCACHE_DIR: /home/runner/.ccache
       CCACHE_MAXSIZE: 3G
       CCACHE_COMPILERCHECK: content
       CCACHE_SLOPPINESS: time_macros
@@ -39,7 +39,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.22.1" "ndk;${{ matrix.ndk }}" "platforms;android-35" > /dev/null
       - uses: actions/cache/restore@v4
         with:
-          path: ${{ github.workspace }}/../ccache
+          path: /home/runner/.ccache
           key: cc-${{ matrix.name }}-${{ github.run_id }}
           restore-keys: cc-${{ matrix.name }}-
       - name: Build
@@ -62,7 +62,7 @@ jobs:
       - uses: actions/cache/save@v4
         if: always()
         with:
-          path: ${{ github.workspace }}/../ccache
+          path: /home/runner/.ccache
           key: cc-${{ matrix.name }}-${{ github.run_id }}
       - uses: actions/upload-artifact@v4
         if: always()

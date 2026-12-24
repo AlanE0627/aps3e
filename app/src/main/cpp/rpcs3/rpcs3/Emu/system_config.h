@@ -409,8 +409,6 @@ struct cfg_root : cfg::node
 
 		cfg::uint<0, 500> idle_sleep{ this, "Idle SPU Sleep", 50, true }; // Microseconds, 0: off
 		cfg::_bool trust_job_manager{ this, "Trust Job Manager Code", false }; // Skips the code check of LS 0x3f000 and up
-		cfg::_enum<f14_resolution> resolution{ this, "Rendering Resolution", f14_resolution::native };
-		cfg::uint<0, 100> crowd_density{ this, "Crowd Density", 100 }; // Percent
 	} f14{ this };
 
 	cfg::log_entry log{ this, "Log" };

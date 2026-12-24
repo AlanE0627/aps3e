@@ -73,23 +73,6 @@ void fmt_class_string<video_aspect>::format(std::string& out, u64 arg)
 }
 
 template <>
-void fmt_class_string<f14_resolution>::format(std::string& out, u64 arg)
-{
-	format_enum(out, arg, [](f14_resolution value)
-	{
-		switch (value)
-		{
-		case f14_resolution::native: return "1280x720";
-		case f14_resolution::_960x540: return "960x540";
-		case f14_resolution::_848x480: return "848x480";
-		case f14_resolution::_640x360: return "640x360";
-		}
-
-		return unknown;
-	});
-}
-
-template <>
 void fmt_class_string<msaa_level>::format(std::string& out, u64 arg)
 {
 	format_enum(out, arg, [](msaa_level value)

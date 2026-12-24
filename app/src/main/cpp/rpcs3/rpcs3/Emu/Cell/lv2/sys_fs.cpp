@@ -4,7 +4,6 @@
 #include "sys_memory.h"
 #include "util/asm.hpp"
 
-#include "Emu/f14.h"
 #include "Emu/Cell/PPUThread.h"
 #include "Crypto/unedat.h"
 #include "Emu/system_config.h"
@@ -1140,11 +1139,6 @@ lv2_file::open_raw_result_t lv2_file::open_raw(const std::string& local_path, s3
 	if (flags & CELL_FS_O_MSELF && !verify_mself(file))
 	{
 		return {CELL_ENOTMSELF};
-	}
-
-	if (open_mode == fs::read && type == lv2_file_type::regular)
-	{
-		file = f14::wrap_archive(std::move(file), local_path);
 	}
 
 	if (type >= lv2_file_type::sdata)

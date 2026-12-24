@@ -584,7 +584,6 @@ public class EmulatorSettings extends AppCompatActivity {
             };
             final String[] INT_KEYS={
                     "FIFA 14|Idle SPU Sleep",
-                    "FIFA 14|Crowd Density",
                     "Core|PPU Threads",
                     "Core|Max LLVM Compile Threads",
                     "Core|Preferred SPU Threads",
@@ -637,7 +636,6 @@ public class EmulatorSettings extends AppCompatActivity {
                     "Savestate|Maximum SaveState Files Space (MiB)",
             };
             final String[] STRING_ARR_KEYS={
-                    "FIFA 14|Rendering Resolution",
                     "Core|PPU Decoder",
                     //"Core|Thread Scheduler Mode",
                     Core$Thread_Scheduler_Mode,
