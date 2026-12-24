@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include <atomic>
+#include <unistd.h>
 #include <deque>
 #include <mutex>
 #include "aps3e_rp3_impl.h"

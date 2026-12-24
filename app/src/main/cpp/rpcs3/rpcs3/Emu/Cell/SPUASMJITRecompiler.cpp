@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include <unistd.h>
 #include "SPUASMJITRecompiler.h"
 
 #include "Emu/system_config.h"

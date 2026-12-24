@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: WTFPL
 #include <android/log.h>
+#include <unistd.h>
 #include <jni.h>
 #include <filesystem>
 #include <fstream>

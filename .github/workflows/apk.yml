@@ -52,6 +52,10 @@ jobs:
       - name: Errors
         if: failure()
         run: |
+          # Compile everything that still can be, to see all errors at once and to fill the cache
+          for d in app/.cxx/Release/*/arm64-v8a; do
+            [ -f "$d/build.ninja" ] && "$ANDROID_HOME/cmake/3.31.6/bin/ninja" -C "$d" -k 0 emu 2>&1 | grep -E -A6 "error:|undefined symbol|FAILED" > build.log || true
+          done
           # Shown as an annotation, so the cause is visible without downloading the log
           grep -nE -A6 "error:|FAILED|CMake Error|undefined symbol|What went wrong|Could not" build.log | cut -c1-400 | head -150 > err.txt
           [ -s err.txt ] || tail -n 80 build.log > err.txt

@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include <unistd.h>
 #include "Utilities/JIT.h"
 #include "Utilities/date_time.h"
 #include "Emu/Memory/vm.h"
