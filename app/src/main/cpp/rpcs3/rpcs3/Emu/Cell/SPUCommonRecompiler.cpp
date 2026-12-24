@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include <unistd.h>
 #include "SPURecompiler.h"
 
 #include "Emu/System.h"
