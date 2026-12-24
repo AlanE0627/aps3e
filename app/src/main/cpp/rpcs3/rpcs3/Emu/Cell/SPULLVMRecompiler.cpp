@@ -3,6 +3,7 @@
 
 #include "Emu/System.h"
 #include "Emu/system_config.h"
+#include "Emu/f14.h"
 #include "Emu/IdManager.h"
 #include "Emu/Cell/timers.hpp"
 #include "Emu/Cell/lv2/sys_time.h"
@@ -1764,6 +1765,12 @@ public:
 			}
 		}
 
+		if (func.entry_point >= 0x3f000)
+		{
+			// FIFA 14's job manager. Its code is only readable while the game runs, so keep it in the log
+			to_log_func = true;
+		}
+
 		if (to_log_func)
 		{
 			spu_log.notice("Function %s dump:\n%s", m_hash, function_log);
@@ -1812,7 +1819,7 @@ public:
 		if ((g_cfg.core.spu_prof || g_cfg.core.spu_debug) && g_cfg.core.spu_verification)
 			m_ir->CreateStore(m_ir->getInt64((m_hash_start & -65536)), spu_ptr(&spu_thread::block_hash));
 
-		if (!g_cfg.core.spu_verification)
+		if (!g_cfg.core.spu_verification || (g_cfg.f14.trust_job_manager && func.entry_point >= 0x3f000))
 		{
 			// Disable check (unsafe)
 			m_ir->CreateBr(label_body);
@@ -2561,6 +2568,11 @@ public:
 			// Set block hash for profiling (if enabled)
 			if (g_cfg.core.spu_prof || g_cfg.core.spu_debug)
 				m_ir->CreateStore(m_ir->getInt64((m_hash_start & -65536) | (m_entry >> 2)), spu_ptr(&spu_thread::block_hash));
+
+			if (m_entry == start && g_cfg.f14.idle_sleep && f14::is_idle_poll_block(m_hash))
+			{
+				call("f14_idle_poll", &f14::idle_poll, m_thread);
+			}
 
 			m_finfo = &m_functions[m_entry];
 			m_ir->CreateBr(add_block(m_entry));

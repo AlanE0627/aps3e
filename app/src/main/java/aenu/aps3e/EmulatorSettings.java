@@ -459,6 +459,7 @@ public class EmulatorSettings extends AppCompatActivity {
 
 
             final String[] BOOL_KEYS={
+                    "FIFA 14|Trust Job Manager Code",
                     "Core|PPU Debug",
                     "Core|PPU Calling History",
                     "Core|Save LLVM logs",
@@ -582,6 +583,8 @@ public class EmulatorSettings extends AppCompatActivity {
                     "Miscellaneous|Enable GameMode",
             };
             final String[] INT_KEYS={
+                    "FIFA 14|Idle SPU Sleep",
+                    "FIFA 14|Crowd Density",
                     "Core|PPU Threads",
                     "Core|Max LLVM Compile Threads",
                     "Core|Preferred SPU Threads",
@@ -634,6 +637,7 @@ public class EmulatorSettings extends AppCompatActivity {
                     "Savestate|Maximum SaveState Files Space (MiB)",
             };
             final String[] STRING_ARR_KEYS={
+                    "FIFA 14|Rendering Resolution",
                     "Core|PPU Decoder",
                     //"Core|Thread Scheduler Mode",
                     Core$Thread_Scheduler_Mode,
@@ -689,6 +693,7 @@ public class EmulatorSettings extends AppCompatActivity {
                     Miscellaneous$Font_File_Selection,
             };
             final String[] NODE_KEYS={
+                    "FIFA 14",
                     "Core",
                     "Video",
                     "Video|Vulkan",

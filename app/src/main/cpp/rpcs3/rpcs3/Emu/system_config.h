@@ -44,7 +44,7 @@ struct cfg_root : cfg::node
 		cfg::_bool mfc_debug{ this, "MFC Debug" };
 		cfg::_int<0, 6> preferred_spu_threads{ this, "Preferred SPU Threads", 0, true }; // Number of hardware threads dedicated to heavy simultaneous spu tasks
 		cfg::_int<0, 16> spu_delay_penalty{ this, "SPU delay penalty", 3 }; // Number of milliseconds to block a thread if a virtual 'core' isn't free
-		cfg::_bool spu_loop_detection{ this, "SPU loop detection", false }; // Try to detect wait loops and trigger thread yield
+		cfg::_bool spu_loop_detection{ this, "SPU loop detection", true }; // Try to detect wait loops and trigger thread yield
 		cfg::_int<1, 6> max_spurs_threads{ this, "Max SPURS Threads", 6, true }; // HACK. If less then 6, max number of running SPURS threads in each thread group.
 		cfg::_enum<spu_block_size_type> spu_block_size{ this, "SPU Block Size", spu_block_size_type::safe };
 		cfg::_bool spu_accurate_dma{ this, "Accurate SPU DMA", false };
@@ -164,7 +164,7 @@ struct cfg_root : cfg::node
 		cfg::_bool disable_vulkan_mem_allocator{ this, "Disable Vulkan Memory Allocator", false };
 		cfg::_bool full_rgb_range_output{ this, "Use full RGB output range", true, true }; // Video out dynamic range
 		cfg::_bool strict_texture_flushing{ this, "Strict Texture Flushing", false };
-		cfg::_bool multithreaded_rsx{ this, "Multithreaded RSX", false };
+		cfg::_bool multithreaded_rsx{ this, "Multithreaded RSX", true };
 		cfg::_bool relaxed_zcull_sync{ this, "Relaxed ZCULL Sync", false };
 		cfg::_bool force_hw_MSAA_resolve{ this, "Force Hardware MSAA Resolve", false, true };
 		cfg::_bool stereo_enabled{ this, "3D Display Enabled", false };
@@ -276,9 +276,9 @@ struct cfg_root : cfg::node
 		cfg::_enum<audio_channel_layout> channel_layout{ this, "Audio Channel Layout", audio_channel_layout::automatic, false };
 		cfg::string audio_device{ this, "Audio Device", "@@@default@@@", true };
 		cfg::_int<0, 200> volume{ this, "Master Volume", 100, true };
-		cfg::_bool enable_buffering{ this, "Enable Buffering", false, true };
-		cfg::_int <4, 250> desired_buffer_duration{ this, "Desired Audio Buffer Duration", 34, true };
-		cfg::_bool enable_time_stretching{ this, "Enable Time Stretching", false, true };
+		cfg::_bool enable_buffering{ this, "Enable Buffering", true, true };
+		cfg::_int <4, 250> desired_buffer_duration{ this, "Desired Audio Buffer Duration", 100, true };
+		cfg::_bool enable_time_stretching{ this, "Enable Time Stretching", true, true };
 		cfg::_bool disable_sampling_skip{ this, "Disable Sampling Skip", false, true };
 		cfg::_int<0, 100> time_stretching_threshold{ this, "Time Stretching Threshold", 75, true };
 		cfg::_enum<microphone_handler> microphone_type{ this, "Microphone Type", microphone_handler::null };
@@ -402,6 +402,16 @@ struct cfg_root : cfg::node
         cfg::_enum<font_file_selection> font_file_selection{this, "Font File Selection", font_file_selection::from_firmware, false };
         cfg::string custom_font_file_path{this, "Custom Font File Path", "", false };
 	} misc{ this };
+
+	struct node_f14 : cfg::node
+	{
+		node_f14(cfg::node* _this) : cfg::node(_this, "FIFA 14") {}
+
+		cfg::uint<0, 500> idle_sleep{ this, "Idle SPU Sleep", 50, true }; // Microseconds, 0: off
+		cfg::_bool trust_job_manager{ this, "Trust Job Manager Code", false }; // Skips the code check of LS 0x3f000 and up
+		cfg::_enum<f14_resolution> resolution{ this, "Rendering Resolution", f14_resolution::native };
+		cfg::uint<0, 100> crowd_density{ this, "Crowd Density", 100 }; // Percent
+	} f14{ this };
 
 	cfg::log_entry log{ this, "Log" };
 

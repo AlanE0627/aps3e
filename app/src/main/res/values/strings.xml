@@ -1183,4 +1183,9 @@ Translation qwen3
 	<string name="HOME_MENU_RELOAD_FOURTH_SAVESTATE">Reload Fourth-To-Last Emulation State</string>
 	<string name="HOME_MENU_TOGGLE_FULLSCREEN">Toggle Fullscreen</string>
 
+    <string name="emulator_settings_f14">FIFA 14</string>
+    <string name="emulator_settings_f14_resolution">16:9 rendering resolution (needs Video resolution 1280x720)</string>
+    <string name="emulator_settings_f14_crowd">Crowd density (%)</string>
+    <string name="emulator_settings_f14_idle_sleep">Idle SPU sleep (µs, 0 = off)</string>
+    <string name="emulator_settings_f14_trust">Skip job manager code check (experimental)</string>
 </resources>

@@ -822,6 +822,15 @@ public:
 	u64 eventstat_evaluate_time = 0;
 	u32 eventstat_busy_waiting_switch = 0;
 
+	struct f14_idle_t
+	{
+		u64 last_counter = 0;
+		u64 since = 0;
+		u64 slept = 0;
+		u64 sleeps = 0;
+		u32 turns = 0;
+	} f14_idle{};
+
 	std::vector<mfc_cmd_dump> mfc_history;
 	u64 mfc_dump_idx = 0;
 	static constexpr u32 max_mfc_dump_idx = 4096;

@@ -51,7 +51,12 @@ jobs:
           ./gradlew --no-daemon :app:assembleRelease -Paps3eCpu=${{ matrix.cpu }} -Paps3eNdk=${{ matrix.ndk }} 2>&1 | tee build.log | grep -vE "warning:|^C/C\+\+: +[0-9]* \|" | tail -n 400
       - name: Errors
         if: failure()
-        run: grep -nE "error:|FAILED|CMake Error|undefined symbol" build.log | head -80
+        run: |
+          # Shown as an annotation, so the cause is visible without downloading the log
+          grep -nE -A6 "error:|FAILED|CMake Error|undefined symbol|What went wrong|Could not" build.log | cut -c1-400 | head -150 > err.txt
+          [ -s err.txt ] || tail -n 80 build.log > err.txt
+          cat err.txt
+          echo "::error title=build::$(sed -e 's/%/%25/g' err.txt | awk '{printf "%s%%0A", $0}')"
       - if: always()
         run: ccache -s; df -h /
       - uses: actions/cache/save@v4
