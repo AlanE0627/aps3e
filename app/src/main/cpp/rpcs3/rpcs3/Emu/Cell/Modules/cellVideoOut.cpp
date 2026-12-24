@@ -93,7 +93,18 @@ error_code _IntGetResolutionInfo(u8 resolution_id, CellVideoOutResolution* resol
 	switch (resolution_id)
 	{
 	case CELL_VIDEO_OUT_RESOLUTION_1080:       *resolution = { 0x780, 0x438 }; break;
-	case CELL_VIDEO_OUT_RESOLUTION_720:        *resolution = { 0x500, 0x2d0 }; break;
+	case CELL_VIDEO_OUT_RESOLUTION_720:
+	{
+		// The game sizes its frame buffers from this answer, so a smaller 16:9 size lowers the real rendering resolution
+		switch (g_cfg.f14.resolution.get())
+		{
+		case f14_resolution::native: *resolution = { 1280, 720 }; break;
+		case f14_resolution::_960x540: *resolution = { 960, 540 }; break;
+		case f14_resolution::_848x480: *resolution = { 848, 480 }; break;
+		case f14_resolution::_640x360: *resolution = { 640, 360 }; break;
+		}
+		break;
+	}
 	case CELL_VIDEO_OUT_RESOLUTION_480:        *resolution = { 0x2d0, 0x1e0 }; break;
 	case CELL_VIDEO_OUT_RESOLUTION_576:        *resolution = { 0x2d0, 0x240 }; break;
 	case CELL_VIDEO_OUT_RESOLUTION_1600x1080:  *resolution = { 0x640, 0x438 }; break;

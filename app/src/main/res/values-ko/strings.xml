@@ -1169,6 +1169,9 @@ RPCS3 포팅 최적화 기반 제작되었습니다. RPCS3 프로젝트 참여�
 <string name="savestate_deleted">세이브스테이트가 삭제되었습니다</string>
 <string name="savestate_delete_failed">세이브스테이트 삭제 실패: %s</string>
     <string name="emulator_settings_f14">FIFA 14 전용</string>
+    <string name="emulator_settings_f14_resolution">16:9 렌더링 해상도 (비디오 해상도는 1280x720으로)</string>
+    <string name="emulator_settings_f14_crowd">관중 밀도 (%)</string>
     <string name="emulator_settings_f14_idle_sleep">기다리는 SPU 재우기 (µs, 0 = 끔)</string>
     <string name="emulator_settings_f14_trust">작업 관리자 코드 검사 생략 (실험용)</string>
+    <string name="emulator_settings_f14_advanced">고급 (평소에는 안 건드려도 됨)</string>
 </resources>

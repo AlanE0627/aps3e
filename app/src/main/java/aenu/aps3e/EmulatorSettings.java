@@ -127,7 +127,9 @@ public class EmulatorSettings extends AppCompatActivity {
                     return;
                 }
                 int p=current.lastIndexOf('|');
-                if (p==-1)
+                if (p==-1&&!current.equals("FIFA 14")&&!current.equals("Advanced"))
+                    setPreferenceScreen(root_pref.findPreference("Advanced"));
+                else if (p==-1)
                     setPreferenceScreen(root_pref);
                 else
                     setPreferenceScreen(root_pref.findPreference(current.substring(0,p)));
@@ -584,6 +586,7 @@ public class EmulatorSettings extends AppCompatActivity {
             };
             final String[] INT_KEYS={
                     "FIFA 14|Idle SPU Sleep",
+                    "FIFA 14|Crowd Density",
                     "Core|PPU Threads",
                     "Core|Max LLVM Compile Threads",
                     "Core|Preferred SPU Threads",
@@ -636,6 +639,7 @@ public class EmulatorSettings extends AppCompatActivity {
                     "Savestate|Maximum SaveState Files Space (MiB)",
             };
             final String[] STRING_ARR_KEYS={
+                    "FIFA 14|Rendering Resolution",
                     "Core|PPU Decoder",
                     //"Core|Thread Scheduler Mode",
                     Core$Thread_Scheduler_Mode,
@@ -692,6 +696,7 @@ public class EmulatorSettings extends AppCompatActivity {
             };
             final String[] NODE_KEYS={
                     "FIFA 14",
+                    "Advanced",
                     "Core",
                     "Video",
                     "Video|Vulkan",
@@ -1123,12 +1128,12 @@ public class EmulatorSettings extends AppCompatActivity {
             switch (key){
                 case Video$Strict_Rendering_Mode:
                     if(cur_val.equals("true")){
-                        ((SeekBarPreference)findPreference(Video$Resolution_Scale)).setValue(100);
-                        ((SeekBarPreference)findPreference(Video$Resolution_Scale)).setEnabled(false);
+                        ((SeekBarPreference)root_pref.findPreference(Video$Resolution_Scale)).setValue(100);
+                        ((SeekBarPreference)root_pref.findPreference(Video$Resolution_Scale)).setEnabled(false);
                         config.save_config_entry(Video$Resolution_Scale,"100");
                     }
                     else{
-                        ((SeekBarPreference)findPreference(Video$Resolution_Scale)).setEnabled(true);
+                        ((SeekBarPreference)root_pref.findPreference(Video$Resolution_Scale)).setEnabled(true);
                     }
                     break;
                 /*case Video$Use_BGRA_Format:

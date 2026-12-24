@@ -203,6 +203,14 @@ enum class video_resolution
 	_960x1080p,
 };
 
+enum class f14_resolution
+{
+	native,
+	_960x540,
+	_848x480,
+	_640x360,
+};
+
 enum class video_aspect
 {
 	_4_3,

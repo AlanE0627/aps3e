@@ -9,13 +9,13 @@ android {
 
     defaultConfig {
         // Separate id: installs next to the official app
-        applicationId "aenu.aps3e.f14"
+        applicationId "aenu.aps3e.fifa14"
         //applicationId "aenu.aps3e.premium"
 
         minSdk 28
         targetSdk 34
         versionCode ((System.getenv("GITHUB_RUN_NUMBER") ?: "1") as Integer)
-        versionName "2.44-f14." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+        versionName "2.44-fifa14-v3." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         externalNativeBuild {

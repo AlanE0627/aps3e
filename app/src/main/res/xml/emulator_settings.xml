@@ -6,6 +6,19 @@
         app:iconSpaceReserved="false"
         app:key="FIFA 14" >
 
+        <aenu.preference.ListPreference app:title="@string/emulator_settings_f14_resolution"
+            app:iconSpaceReserved="false"
+            app:entries="@array/f14_resolution_entries"
+            app:entryValues="@array/f14_resolution_values"
+            app:key="FIFA 14|Rendering Resolution" />
+
+        <aenu.preference.SeekBarPreference app:title="@string/emulator_settings_f14_crowd"
+            app:iconSpaceReserved="false"
+            app:min="0"
+            android:max="100"
+            app:showSeekBarValue="true"
+            app:key="FIFA 14|Crowd Density" />
+
         <aenu.preference.SeekBarPreference app:title="@string/emulator_settings_f14_idle_sleep"
             app:iconSpaceReserved="false"
             app:min="0"
@@ -17,7 +30,62 @@
             app:iconSpaceReserved="false"
             app:key="FIFA 14|Trust Job Manager Code" />
 
+        <aenu.preference.SeekBarPreference app:title="@string/emulator_settings_core_preferred_spu_threads"
+            app:iconSpaceReserved="false"
+            app:min="0"
+            android:max="6"
+            app:showSeekBarValue="true"
+            app:key="Core|Preferred SPU Threads" />
+
+        <aenu.preference.SeekBarPreference app:title="@string/emulator_settings_video_resolution_scale"
+            app:iconSpaceReserved="false"
+            app:min="25"
+            android:max="800"
+            app:showSeekBarValue="true"
+            app:key="Video|Resolution Scale" />
+
+        <aenu.preference.ListPreference app:title="@string/emulator_settings_core_thread_scheduler_mode"
+            app:iconSpaceReserved="false"
+            app:entries="@array/core_thread_scheduler_mode_entries"
+            app:entryValues="@array/core_thread_scheduler_mode_values"
+            app:key="Core|Thread Scheduler Mode" />
+
+        <PreferenceScreen app:title="@string/emulator_settings_core_thread_affinity_mask"
+            app:iconSpaceReserved="false"
+            app:key="Core|Thread Affinity Mask" >
+        </PreferenceScreen>
+
+        <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_video_multithreaded_rsx"
+            app:iconSpaceReserved="false"
+            app:key="Video|Multithreaded RSX" />
+
+        <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_video_relaxed_zcull_sync"
+            app:iconSpaceReserved="false"
+            app:key="Video|Relaxed ZCULL Sync" />
+
+        <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_audio_enable_buffering"
+            app:iconSpaceReserved="false"
+            app:key="Audio|Enable Buffering" />
+
+        <aenu.preference.SeekBarPreference app:title="@string/emulator_settings_audio_desired_audio_buffer_duration"
+            app:iconSpaceReserved="false"
+            app:min="4"
+            android:max="250"
+            app:showSeekBarValue="true"
+            app:key="Audio|Desired Audio Buffer Duration" />
+
+        <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_audio_enable_time_stretching"
+            app:iconSpaceReserved="false"
+            app:key="Audio|Enable Time Stretching" />
+
+        <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_video_performance_overlay_enabled"
+            app:iconSpaceReserved="false"
+            app:key="Video|Performance Overlay|Enabled" />
+
     </PreferenceScreen>
+    <PreferenceScreen app:title="@string/emulator_settings_f14_advanced"
+        app:iconSpaceReserved="false"
+        app:key="Advanced" >
     <PreferenceScreen app:title="@string/emulator_settings_core"
         app:iconSpaceReserved="false"
         app:key="Core" >
@@ -69,17 +137,6 @@
             app:iconSpaceReserved="false"
             app:key="Core|LLVM Precompilation" />
 
-
-        <aenu.preference.ListPreference app:title="@string/emulator_settings_core_thread_scheduler_mode"
-            app:iconSpaceReserved="false"
-            app:entries="@array/core_thread_scheduler_mode_entries"
-            app:entryValues="@array/core_thread_scheduler_mode_values"
-            app:key="Core|Thread Scheduler Mode" />
-
-        <PreferenceScreen app:title="@string/emulator_settings_core_thread_affinity_mask"
-            app:iconSpaceReserved="false"
-            app:key="Core|Thread Affinity Mask" >
-        </PreferenceScreen>
 
         <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_core_set_daz_and_ftz"
             app:iconSpaceReserved="false"
@@ -133,14 +190,6 @@
         <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_core_mfc_debug"
             app:iconSpaceReserved="false"
             app:key="Core|MFC Debug" />
-
-
-        <aenu.preference.SeekBarPreference app:title="@string/emulator_settings_core_preferred_spu_threads"
-            app:iconSpaceReserved="false"
-            app:min="0"
-            android:max="6"
-            app:showSeekBarValue="true"
-            app:key="Core|Preferred SPU Threads" />
 
 
         <aenu.preference.SeekBarPreference app:title="@string/emulator_settings_core_spu_delay_penalty"
@@ -575,16 +624,6 @@
             app:key="Video|Strict Texture Flushing" />
 
 
-        <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_video_multithreaded_rsx"
-            app:iconSpaceReserved="false"
-            app:key="Video|Multithreaded RSX" />
-
-
-        <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_video_relaxed_zcull_sync"
-            app:iconSpaceReserved="false"
-            app:key="Video|Relaxed ZCULL Sync" />
-
-
         <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_video_force_hardware_msaa_resolve"
             app:iconSpaceReserved="false"
             app:key="Video|Force Hardware MSAA Resolve" />
@@ -634,14 +673,6 @@
             android:max="8"
             app:showSeekBarValue="true"
             app:key="Video|Consecutive Frames To Skip" />
-
-
-        <aenu.preference.SeekBarPreference app:title="@string/emulator_settings_video_resolution_scale"
-            app:iconSpaceReserved="false"
-            app:min="25"
-            android:max="800"
-            app:showSeekBarValue="true"
-            app:key="Video|Resolution Scale" />
 
 
         <aenu.preference.SeekBarPreference app:title="@string/emulator_settings_video_anisotropic_filter_override"
@@ -815,11 +846,6 @@
         <PreferenceScreen app:title="@string/emulator_settings_video_performance_overlay"
             app:iconSpaceReserved="false"
             app:key="Video|Performance Overlay" >
-
-            <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_video_performance_overlay_enabled"
-                app:iconSpaceReserved="false"
-                app:key="Video|Performance Overlay|Enabled" />
-
 
             <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_video_performance_overlay_enable_framerate_graph"
                 app:iconSpaceReserved="false"
@@ -1024,24 +1050,6 @@
             android:max="200"
             app:showSeekBarValue="true"
             app:key="Audio|Master Volume" />
-
-
-        <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_audio_enable_buffering"
-            app:iconSpaceReserved="false"
-            app:key="Audio|Enable Buffering" />
-
-
-        <aenu.preference.SeekBarPreference app:title="@string/emulator_settings_audio_desired_audio_buffer_duration"
-            app:iconSpaceReserved="false"
-            app:min="4"
-            android:max="250"
-            app:showSeekBarValue="true"
-            app:key="Audio|Desired Audio Buffer Duration" />
-
-
-        <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_audio_enable_time_stretching"
-            app:iconSpaceReserved="false"
-            app:key="Audio|Enable Time Stretching" />
 
 
         <aenu.preference.CheckBoxPreference app:title="@string/emulator_settings_audio_disable_sampling_skip"
@@ -1454,5 +1462,6 @@
             app:iconSpaceReserved="false"
             app:key="Miscellaneous|Custom Font File Path" />
 
+    </PreferenceScreen>
     </PreferenceScreen>
 </PreferenceScreen>

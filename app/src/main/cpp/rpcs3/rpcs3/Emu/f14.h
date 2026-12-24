@@ -18,6 +18,9 @@ namespace f14
 	// Called at the entry of those routines. Puts the thread to sleep once it is clear that it only polls
 	void idle_poll(spu_thread* spu);
 
+	// Presents thinned out crowd placement data of data3.big. Returns the file unchanged for any other file
+	fs::file wrap_archive(fs::file file, std::string_view path);
+
 	// Writes the CPU time of the busiest threads and the frame rate to the log every 10 seconds
 	void start_thread_monitor();
 }

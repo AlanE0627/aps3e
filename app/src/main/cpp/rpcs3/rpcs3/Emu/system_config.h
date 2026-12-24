@@ -30,9 +30,9 @@ struct cfg_root : cfg::node
         struct node_thread_affinity_mask : cfg::node
         {
             node_thread_affinity_mask(cfg::node* _this) : cfg::node(_this, "Thread Affinity Mask") {}
-            cfg::uint64 ppu_threads{ this, "PPU Threads", 1 };
-            cfg::uint64 spu_threads{ this, "SPU Threads", 1};
-            cfg::uint64 rsx_threads{ this, "RSX Threads", 1};
+            cfg::uint64 ppu_threads{ this, "PPU Threads", 0xC0 }; // Snapdragon 8 Elite: 6 and 7 are the fastest cores
+            cfg::uint64 spu_threads{ this, "SPU Threads", 0x3F };
+            cfg::uint64 rsx_threads{ this, "RSX Threads", 0xC0 };
         }thread_affinity_mask{ this };
 		cfg::_bool set_daz_and_ftz{ this, "Set DAZ and FTZ", false };
 		cfg::_enum<spu_decoder_type> spu_decoder{ this, "SPU Decoder", spu_decoder_type::llvm };
@@ -42,7 +42,7 @@ struct cfg_root : cfg::node
 		cfg::_bool spu_getllar_spin_optimization_disabled{ this, "Disable SPU GETLLAR Spin Optimization", false, true };
 		cfg::_bool spu_debug{ this, "SPU Debug" };
 		cfg::_bool mfc_debug{ this, "MFC Debug" };
-		cfg::_int<0, 6> preferred_spu_threads{ this, "Preferred SPU Threads", 0, true }; // Number of hardware threads dedicated to heavy simultaneous spu tasks
+		cfg::_int<0, 6> preferred_spu_threads{ this, "Preferred SPU Threads", 3, true }; // Number of hardware threads dedicated to heavy simultaneous spu tasks
 		cfg::_int<0, 16> spu_delay_penalty{ this, "SPU delay penalty", 3 }; // Number of milliseconds to block a thread if a virtual 'core' isn't free
 		cfg::_bool spu_loop_detection{ this, "SPU loop detection", true }; // Try to detect wait loops and trigger thread yield
 		cfg::_int<1, 6> max_spurs_threads{ this, "Max SPURS Threads", 6, true }; // HACK. If less then 6, max number of running SPURS threads in each thread group.
@@ -409,6 +409,8 @@ struct cfg_root : cfg::node
 
 		cfg::uint<0, 500> idle_sleep{ this, "Idle SPU Sleep", 50, true }; // Microseconds, 0: off
 		cfg::_bool trust_job_manager{ this, "Trust Job Manager Code", false }; // Skips the code check of LS 0x3f000 and up
+		cfg::_enum<f14_resolution> resolution{ this, "Rendering Resolution", f14_resolution::native };
+		cfg::uint<0, 100> crowd_density{ this, "Crowd Density", 100 }; // Percent
 	} f14{ this };
 
 	cfg::log_entry log{ this, "Log" };
