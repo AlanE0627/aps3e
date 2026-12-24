@@ -11,7 +11,12 @@ cmake_minimum_required(VERSION 3.22.1)
 # build script scope).
 project("aps3e")
 
-add_compile_options(-march=armv8-a)
+set(APS3E_CPU "" CACHE STRING "Tune for one CPU, e.g. oryon-1 (Snapdragon 8 Elite). Empty: generic armv8-a")
+if(APS3E_CPU)
+    add_compile_options(-mcpu=${APS3E_CPU})
+else()
+    add_compile_options(-march=armv8-a)
+endif()
 add_compile_options(-stdlib=libc++)
 #add_compile_options(-flto=thin)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)

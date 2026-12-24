@@ -1,0 +1,70 @@
+name: apk
+on:
+  push:
+    branches: [fifa14]
+  workflow_dispatch:
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: s25, cpu: oryon-1, ndk: 29.0.14206865 }
+          - { name: generic, cpu: "", ndk: 27.0.12077973 }
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    env:
+      USE_CCACHE: "1"
+      CCACHE_DIR: ${{ github.workspace }}/../ccache
+      CCACHE_MAXSIZE: 3G
+      CCACHE_COMPILERCHECK: content
+      CCACHE_SLOPPINESS: time_macros
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          df -h /
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - name: Tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq ccache
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.22.1" "ndk;${{ matrix.ndk }}" "platforms;android-35" > /dev/null
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/../ccache
+          key: cc-${{ matrix.name }}-${{ github.run_id }}
+          restore-keys: cc-${{ matrix.name }}-
+      - name: Build
+        run: |
+          openssl pkcs8 -inform DER -nocrypt -in testkey.pk8 -out /tmp/k.pem
+          openssl pkcs12 -export -in testkey.x509.pem -inkey /tmp/k.pem -out testkey.p12 -name testkey -passout pass:android
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew --no-daemon :app:assembleRelease -Paps3eCpu=${{ matrix.cpu }} -Paps3eNdk=${{ matrix.ndk }} 2>&1 | tee build.log | grep -vE "warning:|^C/C\+\+: +[0-9]* \|" | tail -n 400
+      - name: Errors
+        if: failure()
+        run: grep -nE "error:|FAILED|CMake Error|undefined symbol" build.log | head -80
+      - if: always()
+        run: ccache -s; df -h /
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: ${{ github.workspace }}/../ccache
+          key: cc-${{ matrix.name }}-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-${{ matrix.name }}
+          path: build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ matrix.name }}
+          path: app/build/outputs/apk/release/*.apk
