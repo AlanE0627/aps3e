@@ -38,11 +38,11 @@ android {
 
     signingConfigs {
         release {
-            // testkey from this repository, repacked by the CI script
-            storeFile rootProject.file("testkey.p12")
+            // Made by the CI script
+            storeFile rootProject.file("f14.p12")
             storeType "pkcs12"
             storePassword "android"
-            keyAlias "testkey"
+            keyAlias "f14"
             keyPassword "android"
         }
         debug {
