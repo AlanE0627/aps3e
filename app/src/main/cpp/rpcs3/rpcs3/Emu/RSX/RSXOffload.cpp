@@ -79,7 +79,17 @@ namespace rsx
 				if (m_enqueued_count.load() == m_processed_count.load())
 				{
 					m_processed_count.notify_all();
-					std::this_thread::yield();
+
+					// Be quick if there is more to do soon, but do not keep a core busy
+					for (u32 i = 0; i < 3 && !m_work_queue; i++)
+					{
+						utils::spin_on_cacheline_once(m_work_queue.get_wait_atomic(), 0u, 100);
+					}
+
+					if (!m_work_queue)
+					{
+						thread_ctrl::wait_on(m_work_queue);
+					}
 				}
 			}
 

@@ -170,6 +170,9 @@ namespace rsx
 			template <bool = true>
 			u32 read_put() const;
 
+			// Waits a moment for new commands with little power, after read() returned FIFO_EMPTY
+			void wait_for_commands() const;
+
 			void read(register_pair& data);
 			inline bool read_unsafe(register_pair& data);
 			bool skip_methods(u32 count);

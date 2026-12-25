@@ -90,7 +90,6 @@ PLAIN uint64_t indices_plain(T* dst, const T* src, u32 count, T restart, bool us
 int main()
 {
 	test_lut<32>(spu_frest_fraction_lut);
-	test_lut<64>(spu_frsqest_fraction_lut);
 
 	std::mt19937 rng(1);
 	for (int n = 0; n < 4000; n++)

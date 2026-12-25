@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--string name="app_name">aPS3e Premium</string-->
-	<string name="app_name">aPS3e F14 v4</string>
+	<string name="app_name">aPS3e F14 v5</string>
 
 	<string name="savestate_manager">Savestate Manager</string>
 	<string name="no_savestate_found">No savestate files found</string>

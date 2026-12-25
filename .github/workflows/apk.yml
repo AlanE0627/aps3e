@@ -82,7 +82,7 @@ jobs:
         run: ccache -s; df -h /
       - name: Symbols, to read the RSX profile in the log
         run: |
-          so=$(find app/build/intermediates app/.cxx -name libemu.so -size +20M -printf "%s %p\n" | sort -rn | head -1 | cut -d' ' -f2-)
+          so=$(find app -name libe.so -printf "%s %p\n" | sort -rn | head -1 | cut -d' ' -f2-)
           "$ANDROID_HOME"/ndk/${{ matrix.ndk }}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm -nC "$so" | grep -i " [tw] " | cut -c1-200 | gzip > symbols.gz; ls -l symbols.gz
       - uses: actions/cache/save@v4
         if: always()

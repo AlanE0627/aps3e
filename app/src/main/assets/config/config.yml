@@ -104,7 +104,7 @@ Video:
   Disable Vulkan Memory Allocator: false
   Use full RGB output range: true
   Strict Texture Flushing: false
-  Multithreaded RSX: true
+  Multithreaded RSX: false
   Relaxed ZCULL Sync: false
   Force Hardware MSAA Resolve: false
   3D Display Enabled: false

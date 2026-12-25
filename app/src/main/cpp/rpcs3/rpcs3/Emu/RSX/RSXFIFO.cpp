@@ -337,6 +337,28 @@ namespace rsx
 			m_remaining_commands = 0;
 		}
 
+		void FIFO_control::wait_for_commands() const
+		{
+			// Returns when the watched value changes, or after about 0.1 ms
+			if (m_memwatch_addr && m_internal_get == m_memwatch_addr)
+			{
+				if (const u32 addr = m_iotable->get_addr(m_memwatch_addr); addr + 1)
+				{
+					utils::spin_on_cacheline_once(vm::_ref<atomic_be_t<u32>>(addr), be_t<u32>{m_memwatch_cmp}, 100);
+					return;
+				}
+			}
+
+			if (const auto put = m_ctrl->put.load(); put == m_internal_get)
+			{
+				utils::spin_on_cacheline_once(m_ctrl->put, put, 100);
+				return;
+			}
+
+			// Something else is missing
+			std::this_thread::yield();
+		}
+
 		void FIFO_control::read(register_pair& data)
 		{
 			if (m_remaining_commands)
@@ -669,7 +691,12 @@ namespace rsx
 				}
 				else
 				{
-					std::this_thread::yield();
+					// This was a loop of sched_yield, which used about half of the CPU time of this thread in FIFA 14
+					on_semaphore_acquire_wait();
+					fifo_ctrl->wait_for_commands();
+
+					// Do not make other threads wait for 64 of these
+					m_cycles_counter = 0;
 				}
 
 				return;

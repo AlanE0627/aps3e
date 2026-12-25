@@ -1205,6 +1205,44 @@ public final class InputOverlay extends SurfaceView implements OnTouchListener
     sPrefsEditor.apply();
   }
 
+  // Positions are saved in pixels. Move them when this view gets another size than they were made for
+  @Override
+  protected void onSizeChanged(int w, int h, int oldw, int oldh)
+  {
+    super.onSizeChanged(w, h, oldw, oldh);
+    if (w <= h)
+      return; // Not rotated yet
+
+    final float savedW = mPreferences.getFloat("OverlayWidth", 0f);
+    final float savedH = mPreferences.getFloat("OverlayHeight", 0f);
+    if (savedW == w && savedH == h)
+      return;
+
+    SharedPreferences.Editor editor = mPreferences.edit();
+    if (savedW > 0 && savedH > 0)
+    {
+      for (java.util.Map.Entry<String, ?> e : mPreferences.getAll().entrySet())
+      {
+        if (!(e.getValue() instanceof Float))
+          continue;
+        if (e.getKey().endsWith("-X"))
+          editor.putFloat(e.getKey(), (Float) e.getValue() * w / savedW);
+        else if (e.getKey().endsWith("-Y"))
+          editor.putFloat(e.getKey(), (Float) e.getValue() * h / savedH);
+      }
+    }
+    else if (mPreferences.getFloat(ButtonType.TRIGGER_R + "-X", 0f) >= w
+            || mPreferences.getFloat(ButtonType.BUTTON_START + "-Y", 0f) >= h)
+    {
+      // Saved by an earlier version for a larger screen
+      vitaDefaultOverlay();
+    }
+    editor.putFloat("OverlayWidth", w);
+    editor.putFloat("OverlayHeight", h);
+    editor.commit();
+    refreshControls();
+  }
+
   private void vitaDefaultOverlay()
   {
     SharedPreferences.Editor sPrefsEditor = mPreferences.edit();
@@ -1221,6 +1259,12 @@ public final class InputOverlay extends SurfaceView implements OnTouchListener
       float tmp = maxX;
       maxX = maxY;
       maxY = tmp;
+    }
+    // The view can be smaller than the display
+    if (getWidth() > getHeight() && getHeight() > 0)
+    {
+      maxX = getWidth();
+      maxY = getHeight();
     }
     Resources res = getResources();
 
