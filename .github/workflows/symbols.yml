@@ -1,0 +1,89 @@
+name: symbols
+# Rebuilds an earlier version to name the addresses of an RSX profile
+on:
+  push:
+    branches: [fifa14]
+    paths: [.github/workflows/symbols.yml]
+  workflow_dispatch:
+concurrency:
+  group: symbols-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: s25, cpu: oryon-1, ndk: 29.0.14206865 }
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    env:
+      USE_CCACHE: "1"
+      CCACHE_DIR: /home/runner/.ccache
+      CCACHE_MAXSIZE: 3G
+      CCACHE_COMPILERCHECK: content
+      CCACHE_SLOPPINESS: time_macros
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          df -h /
+      - uses: actions/checkout@v4
+        with: { ref: f7bba32ad8e54fde7b631ce8257158f6840735e3 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - name: Tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq ccache
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.31.6" "ndk;${{ matrix.ndk }}" "platforms;android-35" > /dev/null
+      - uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/.ccache
+          key: cc-${{ matrix.name }}-${{ github.run_id }}
+          restore-keys: cc-${{ matrix.name }}-
+      - name: Build
+        env:
+          F14_KEY: ${{ secrets.F14_KEY }}
+        run: |
+          # The repository's testkey is the public Android one, which phones distrust. Use the F14_KEY secret
+          # (base64 of an EC private key in PEM form), or a new key for this build if it is not set
+          if [ -n "$F14_KEY" ]; then echo "$F14_KEY" | base64 -d > /tmp/k.pem
+          else openssl ecparam -name prime256v1 -genkey -noout -out /tmp/k.pem; fi
+          openssl req -x509 -new -key /tmp/k.pem -subj "/CN=aPS3e F14 (unofficial FIFA 14 build)" -days 10000 -out /tmp/c.pem
+          openssl pkcs12 -export -in /tmp/c.pem -inkey /tmp/k.pem -out f14.p12 -name f14 -passout pass:android
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew --no-daemon :app:assembleRelease -Paps3eCpu=${{ matrix.cpu }} -Paps3eNdk=${{ matrix.ndk }} 2>&1 | tee build.log | grep -vE "warning:|^C/C\+\+: +[0-9]* \|" | tail -n 400
+      - name: Errors
+        if: failure()
+        run: |
+          # Compile everything that still can be, to see all errors at once and to fill the cache
+          for d in app/.cxx/Release/*/arm64-v8a; do
+            [ -f "$d/build.ninja" ] && "$ANDROID_HOME/cmake/3.31.6/bin/ninja" -C "$d" -k 0 emu 2>&1 | grep -E -A6 "error:|undefined symbol|FAILED" > build.log || true
+          done
+          # Shown as an annotation, so the cause is visible without downloading the log
+          grep -nE -A6 "error:|FAILED|CMake Error|undefined symbol|What went wrong|Could not" build.log | cut -c1-400 | head -150 > err.txt
+          [ -s err.txt ] || tail -n 80 build.log > err.txt
+          cat err.txt
+          echo "::error title=build::$(sed -e 's/%/%25/g' err.txt | awk '{printf "%s%%0A", $0}')"
+      - if: always()
+        run: ccache -s; df -h /
+      - name: Symbols
+        run: |
+          so=$(find app -name libe.so -printf "%s %p\n" | sort -rn | head -1 | cut -d' ' -f2-); ls -l "$so"
+          B="$ANDROID_HOME"/ndk/${{ matrix.ndk }}/toolchains/llvm/prebuilt/linux-x86_64/bin
+          $B/llvm-nm -nC --defined-only "$so" | grep -i " [tw] " > /tmp/nm.txt
+          python3 - > /tmp/names.txt <<'P'
+          import bisect
+          r=[l.rstrip().split(' ',2) for l in open('/tmp/nm.txt')];a=[int(x[0],16) for x in r]
+          for x in "1abb140 1abb180 1abb1c0 14eb8c0 14eb900 1b04280 1b76780 1b76740 1a77d80 1a77e80 1a77a40 1a77a00 1a788c0 1a78900 1aa4980 1aa4f40 1ac7c00 1af2680 1a8a3c0 1a7df80 1a7ddc0 117bf00 1ac2240 1a90380 1afcc40".split():
+              v=int(x,16);i=bisect.bisect_right(a,v+63)-1;print(x,'+%x'%(v-a[i]),r[i][2][:150])
+          P
+          echo "::notice title=Names::$(awk '{printf "%s%%0A", $0}' /tmp/names.txt)"
+          for x in 1abb140:1abb200 14eb8c0:14eb940 1b76760:1b767c0 1b04280:1b042c0 1a77d80:1a77dc0; do
+            $B/llvm-objdump -dC --no-show-raw-insn --start-address=0x${x%:*} --stop-address=0x${x#*:} "$so" | tail -n +6 | cut -c1-110 > /tmp/d.txt
+            echo "::notice title=Code $x::$(sed 's/%/%25/g' /tmp/d.txt | awk '{printf "%s%%0A", $0}')"
+          done
