@@ -713,7 +713,7 @@ public class EmulatorSettings extends AppCompatActivity {
 
             for (String key:BOOL_KEYS){
                 CheckBoxPreference pref=findPreference(key);
-                String val_str=config.load_config_entry(key);
+                String val_str=load_or_default(key);
                 if (val_str!=null) {
                     boolean val=Boolean.parseBoolean(val_str);
                     pref.setChecked(val);
@@ -726,7 +726,7 @@ public class EmulatorSettings extends AppCompatActivity {
 
             for (String key:INT_KEYS){
                 SeekBarPreference pref=findPreference(key);
-                String val_str=config.load_config_entry(key);
+                String val_str=load_or_default(key);
                 if (val_str!=null) {
                     //FIXME
                     try {
@@ -761,7 +761,7 @@ public class EmulatorSettings extends AppCompatActivity {
             };*/
             for (String key:STRING_ARR_KEYS){
                 ListPreference pref=findPreference(key);
-                String val_str=config.load_config_entry(key);
+                String val_str=load_or_default(key);
                 if (val_str!=null) {
                     pref.setValue(val_str);
                     pref.setSummary(pref.getEntry());
@@ -1106,20 +1106,26 @@ public class EmulatorSettings extends AppCompatActivity {
             builder.create().show();
         }
 
+        // Settings files written before an option existed do not contain it, the emulator uses the default then
+        String load_or_default(String key){
+            String val=config.load_config_entry(key);
+            return val!=null?val:original_config.load_config_entry(key);
+        }
+
         void setup_pref_title_color(Preference preference,String cur_val){
             if(preference instanceof CheckBoxPreference){
                 CheckBoxPreference pref=(CheckBoxPreference) preference;
-                boolean modify=!original_config.load_config_entry(pref.getKey()).equals((cur_val));
+                boolean modify=!cur_val.equals(original_config.load_config_entry(pref.getKey()));
                 pref.set_is_modify_color(modify);
             }
             else if(preference instanceof SeekBarPreference){
                 SeekBarPreference pref=(SeekBarPreference) preference;
-                boolean modify=!original_config.load_config_entry(pref.getKey()).equals((cur_val));
+                boolean modify=!cur_val.equals(original_config.load_config_entry(pref.getKey()));
                 pref.set_is_modify_color(modify);
             }
             else if(preference instanceof ListPreference){
                 ListPreference pref=(ListPreference) preference;
-                boolean modify=!original_config.load_config_entry(pref.getKey()).equals((cur_val));
+                boolean modify=!cur_val.equals(original_config.load_config_entry(pref.getKey()));
                 pref.set_is_modify_color(modify);
             }
         }

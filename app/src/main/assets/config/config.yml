@@ -271,5 +271,11 @@ Miscellaneous:
   Enable GameMode: false
   Font File Selection: From Firmware
   Custom Font File Path: ""
+FIFA 14:
+  Idle SPU Sleep: 25
+  Trust Job Manager Code: false
+  Phone Boost: true
+  Rendering Resolution: 1280x720
+  Crowd Density: 100
 Log:
   {}
