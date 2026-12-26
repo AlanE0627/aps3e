@@ -60,9 +60,15 @@ jobs:
         run: |
           # The repository's testkey is the public Android one, which phones distrust. Use the F14_KEY secret
           # (base64 of an EC private key in PEM form), or a new key for this build if it is not set
-          if [ -n "$F14_KEY" ]; then echo "$F14_KEY" | base64 -d > /tmp/k.pem
-          else openssl ecparam -name prime256v1 -genkey -noout -out /tmp/k.pem; fi
-          openssl req -x509 -new -key /tmp/k.pem -subj "/CN=aPS3e F14 (unofficial FIFA 14 build)" -days 10000 -out /tmp/c.pem
+          # Phones only update an app in place if the whole certificate is the same, so it is kept in the repository
+          if [ -n "$F14_KEY" ]; then
+            echo "$F14_KEY" | base64 -d > /tmp/k.pem; cp .github/f14_cert.pem /tmp/c.pem
+            echo "::notice title=Signing::Fixed key"
+          else
+            openssl ecparam -name prime256v1 -genkey -noout -out /tmp/k.pem
+            openssl req -x509 -new -key /tmp/k.pem -subj "/CN=aPS3e F14 (unofficial FIFA 14 build)" -days 10000 -out /tmp/c.pem
+            echo "::warning title=Signing::F14_KEY is not set, this build cannot update an installed one"
+          fi
           openssl pkcs12 -export -in /tmp/c.pem -inkey /tmp/k.pem -out f14.p12 -name f14 -passout pass:android
           chmod +x gradlew
           set -o pipefail
