@@ -1,5 +1,5 @@
 name: release
-# Publishes the APK of a finished build, without building it again. Change the values below and push this file
+# Publishes the APK of a finished build, without building it again. Push the tag f14-<version> first, then change the values below
 on:
   push:
     branches: [fifa14]
@@ -14,7 +14,6 @@ jobs:
     env:
       VERSION: v6
       RUN: "51906708167"
-      COMMIT: 34fa82e4fe05625ac2070400b3bbc2b2aeb5b0d1
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
@@ -26,7 +25,7 @@ jobs:
           ls -l $f; unzip -tq "$f"
           mv "$f" "aPS3e-F14-$VERSION-s25.apk"
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify "aPS3e-F14-$VERSION-s25.apk"
-          gh release create "f14-$VERSION" "aPS3e-F14-$VERSION-s25.apk" --target "$COMMIT" --title "aPS3e F14 $VERSION" \
+          gh release create "f14-$VERSION" "aPS3e-F14-$VERSION-s25.apk" --verify-tag --title "aPS3e F14 $VERSION" \
             --notes "Unofficial build of aPS3e, tuned for one game on Snapdragon 8 Elite phones. It contains no game files and no firmware."
           sha256sum *.apk
       - name: Output
