@@ -90,6 +90,13 @@ namespace rsx
 
 				RSX(ctx)->on_semaphore_acquire_wait();
 
+				if (get_system_time() - start >= rsx::thread::long_wait_us)
+				{
+					// FIFA 14 waits for most of the frame in its menus. Give the core back, spinning only heats the phone
+					thread_ctrl::wait_for(50, false);
+					continue;
+				}
+
 				// Wait until the value changes or until 100us pass.
 				utils::spin_on_cacheline_once(atomic_sema, sema, 100);
 			}

@@ -193,6 +193,9 @@ namespace rsx
 		void dump_regs(std::string&, std::any& custom_data) const override;
 		void cpu_wait(bs_t<cpu_flag> old) override;
 
+		// Waits longer than this sleep instead of watching memory, and end up to 0.1 ms late
+		static constexpr u64 long_wait_us = 300;
+
 		static constexpr u32 id_base = 0x5555'5555; // See get_current_cpu_thread()
 
 		// Performance approximation counters

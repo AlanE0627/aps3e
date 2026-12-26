@@ -693,7 +693,15 @@ namespace rsx
 				{
 					// This was a loop of sched_yield, which used about half of the CPU time of this thread in FIFA 14
 					on_semaphore_acquire_wait();
-					fifo_ctrl->wait_for_commands();
+
+					if (get_system_time() - performance_counters.FIFO_idle_timestamp >= long_wait_us)
+					{
+						thread_ctrl::wait_for(50, false);
+					}
+					else
+					{
+						fifo_ctrl->wait_for_commands();
+					}
 
 					// Do not make other threads wait for 64 of these
 					m_cycles_counter = 0;

@@ -733,7 +733,29 @@ namespace f14
 		// Pauses and loading are not late frames
 		if (session && frame_ns > 0 && frame_ns < 250'000'000)
 		{
-			api.report(session, frame_ns);
+			// The menus run at 20 FPS because the game waits, not because the phone is slow. With the frame time alone
+			// Android would raise the clock all the time and heat the phone. Do not report more than the threads worked
+			static s64 last_cpu_ns = 0;
+			static const void* last_session = nullptr;
+			s64 cpu_ns = 0;
+
+			for (s32 tid : session_tids)
+			{
+				// Same as pthread_getcpuclockid
+				timespec ts{};
+
+				if (::clock_gettime(static_cast<clockid_t>((~static_cast<u32>(tid) << 3) | 6), &ts) == 0)
+				{
+					cpu_ns += ts.tv_sec * 1'000'000'000ll + ts.tv_nsec;
+				}
+			}
+
+			const s64 worked_ns = cpu_ns - std::exchange(last_cpu_ns, cpu_ns);
+
+			if (std::exchange(last_session, session) == session && worked_ns > 0)
+			{
+				api.report(session, std::min(frame_ns, worked_ns));
+			}
 		}
 #endif
 	}

@@ -32,7 +32,7 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
           df -h /
       - uses: actions/checkout@v4
-        with: { ref: f7bba32ad8e54fde7b631ce8257158f6840735e3 }
+        with: { ref: e6b3494308c9f5defdaf6ebdd01fe7435ca1be93 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - name: Tools
@@ -79,11 +79,11 @@ jobs:
           python3 - > /tmp/names.txt <<'P'
           import bisect
           r=[l.rstrip().split(' ',2) for l in open('/tmp/nm.txt')];a=[int(x[0],16) for x in r]
-          for x in "1abb140 1abb180 1abb1c0 14eb8c0 14eb900 1b04280 1b76780 1b76740 1a77d80 1a77e80 1a77a40 1a77a00 1a788c0 1a78900 1aa4980 1aa4f40 1ac7c00 1af2680 1a8a3c0 1a7df80 1a7ddc0 117bf00 1ac2240 1a90380 1afcc40".split():
+          for x in "1a77b80 1a77b40 1abadc0 1a77740 1a786c0 1a78280 1a8fec0 1a90d40 1b077c0 1a78740 1a91000 1a77840 1ab1440 1a77400 1b07940 1ab0f40 1a8fdc0 1aa5840 1a89e40 1a7da00".split():
               v=int(x,16);i=bisect.bisect_right(a,v+63)-1;print(x,'+%x'%(v-a[i]),r[i][2][:150])
           P
           echo "::notice title=Names::$(awk '{printf "%s%%0A", $0}' /tmp/names.txt)"
-          for x in 1abb140:1abb200 14eb8c0:14eb940 1b76760:1b767c0 1b04280:1b042c0 1a77d80:1a77dc0; do
+          for x in 1a77b30:1a77bc0; do
             $B/llvm-objdump -dC --no-show-raw-insn --start-address=0x${x%:*} --stop-address=0x${x#*:} "$so" | tail -n +6 | cut -c1-110 > /tmp/d.txt
             echo "::notice title=Code $x::$(sed 's/%/%25/g' /tmp/d.txt | awk '{printf "%s%%0A", $0}')"
           done
