@@ -20,9 +20,11 @@ jobs:
     steps:
       - name: Publish
         run: |
+          exec > >(tee /tmp/out.txt) 2>&1; set -x
+          trap 'r=$?; sleep 1; [ $r = 0 ] || echo "::error title=Output::$(tail -n 25 /tmp/out.txt | cut -c1-300 | sed "s/%/%25/g" | awk "{printf \"%s%%0A\", \$0}")"' EXIT
           gh run download "$RUN" -n apk-s25 -D apk
           f=$(find apk -name '*.apk'); [ "$(echo "$f" | wc -l)" = 1 ]
-          unzip -tq "$f"
+          ls -l $f; unzip -tq "$f"
           mv "$f" "aPS3e-F14-$VERSION-s25.apk"
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify "aPS3e-F14-$VERSION-s25.apk"
           gh release create "f14-$VERSION" "aPS3e-F14-$VERSION-s25.apk" --target "$COMMIT" --title "aPS3e F14 $VERSION" \
