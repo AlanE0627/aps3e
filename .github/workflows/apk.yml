@@ -2,6 +2,7 @@ name: apk
 on:
   push:
     branches: [fifa14]
+    paths-ignore: [.github/workflows/release.yml, .github/workflows/symbols.yml]
   workflow_dispatch:
 concurrency:
   group: apk-${{ github.ref }}
