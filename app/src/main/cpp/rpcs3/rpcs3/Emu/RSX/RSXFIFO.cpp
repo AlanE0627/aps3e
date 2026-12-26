@@ -697,14 +697,14 @@ namespace rsx
 					if (get_system_time() - performance_counters.FIFO_idle_timestamp >= long_wait_us)
 					{
 						thread_ctrl::wait_for(50, false);
+
+						// Do not make other threads wait for 64 of these
+						m_cycles_counter = 0;
 					}
 					else
 					{
 						fifo_ctrl->wait_for_commands();
 					}
-
-					// Do not make other threads wait for 64 of these
-					m_cycles_counter = 0;
 				}
 
 				return;

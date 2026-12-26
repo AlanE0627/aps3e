@@ -287,6 +287,10 @@ namespace utils
 		raw_type value{};
 		const auto* wait_addr = static_cast<const volatile raw_type*>(addr);
 
+		// The CLREX of the previous call can leave an event behind, which would end the WFE below at once. Use it up.
+		// The value is read after that, so no change can be missed
+		__asm__ volatile("sevl\n\twfe" ::: "memory");
+
 		if constexpr (sizeof(raw_type) == 1) __asm__ volatile("ldaxrb %w0, %1" : "=r"(value) : "Q"(*wait_addr) : "memory");
 		else if constexpr (sizeof(raw_type) == 2) __asm__ volatile("ldaxrh %w0, %1" : "=r"(value) : "Q"(*wait_addr) : "memory");
 		else if constexpr (sizeof(raw_type) == 4) __asm__ volatile("ldaxr %w0, %1" : "=r"(value) : "Q"(*wait_addr) : "memory");
